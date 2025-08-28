@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeMaster - Educational Typing Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900fakepx;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a5568;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .level-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .level-btn.easy {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+        }
+
+        .level-btn.medium {
+            background: linear-gradient(135deg, #ed8936, #dd6b20);
+            color: white;
+        }
+
+        .level-btn.hard {
+            background: linear-gradient(135deg, #e53e3e, #c53030);
+            color: white;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .level-btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #f6f8fb, #e9ecef);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #2d3748;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .typing-area {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+
+        .text-display {
+            font-size: 22px;
+            line-height: 1.8;
+            color: #4a5568;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            min-height: 100px;
+            position: relative;
+            font-family: 'Courier New', monospace;
+        }
+
+        .text-display span {
+            position: relative;
+            transition: all 0.1s ease;
+        }
+
+        .text-display .correct {
+            color: #48bb78;
+            background: rgba(72, 187, 120, 0.1);
+        }
+
+        .text-display .incorrect {
+            color: #e53e3e;
+            background: rgba(229, 62, 62, 0.1);
+            animation: shake 0.3s;
+        }
+
+        .text-display .current {
+            background: rgba(66, 153, 225, 0.3);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { background: rgba(66, 153, 225, 0.3); }
+            50% { background: rgba(66, 153, 225, 0.5); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        .input-field:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-field:disabled {
+            background: #f7fafc;
+            cursor: not-allowed;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #718096, #4a5568);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .achievements {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .achievement {
+            padding: 8px 15px;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #744210;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: none;
+            animation: bounceIn 0.5s;
+        }
+
+        .achievement.show {
+            display: block;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .keyboard-hint {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .finger-hint {
+            padding: 5px 10px;
+            background: #edf2f7;
+            border-radius: 5px;
+            margin: 0 5px;
+            font-size: 12px;
+            color: #4a5568;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+            
+            .text-display {
+                font-size: 18px;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⌨️ TypeMaster</h1>
+        <p class="subtitle">Build Your Typing Skills - Perfect for Students!</p>
+        
+        <div class="level-selector">
+            <button class="level-btn easy active" onclick="selectLevel('easy')">Easy</button>
+            <button class="level-btn medium" onclick="selectLevel('medium')">Medium</button>
+            <button class="level-btn hard" onclick="selectLevel('hard')">Hard</button>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">WPM</div>
+                <div class="stat-value" id="wpm">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Accuracy</div>
+                <div class="stat-value" id="accuracy">100%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Time</div>
+                <div class="stat-value" id="timer">0:00</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Errors</div>
+                <div class="stat-value" id="errors">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Score</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+        </div>
+        
+        <div class="typing-area">
+            <div class="text-display" id="textDisplay"></div>
+            <input type="text" class="input-field" id="inputField" placeholder="Click 'Start' and begin typing here..." disabled>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" id="startBtn" onclick="startTest()">Start Practice</button>
+            <button class="btn btn-secondary" id="resetBtn" onclick="resetTest()">Reset</button>
+        </div>
+        
+        <div class="achievements">
+            <div class="achievement" id="speedDemon">🏃 Speed Demon!</div>
+            <div class="achievement" id="perfectScore">✨ Perfect Score!</div>
+            <div class="achievement" id="improving">📈 Improving Fast!</div>
+            <div class="achievement" id="consistent">🎯 Consistent!</div>
+        </div>
+        
+        <div class="keyboard-hint">
+            <div class="finger-hint">💡 Tip: Keep your fingers on the home row (ASDF - JKL;)</div>
+        </div>
+    </div>
+    
+    <script>
+        // Text samples for different levels
+        const textSamples = {
+            easy: [
+                "The quick brown fox jumps over the lazy dog.",
+                "A journey of a thousand miles begins with a single step.",
+                "Practice makes perfect when you work hard every day.",
+                "The sun shines bright on a beautiful morning.",
+                "Learning to type fast helps you finish homework quickly.",
+                "Good students always do their best in class.",
+                "Reading books helps you learn new words.",
+                "Friends help each other succeed in school."
+            ],
+            medium: [
+                "Education is the passport to the future, for tomorrow belongs to those who prepare for it today.",
+                "The capacity to learn is a gift; the ability to learn is a skill; the willingness to learn is a choice.",
+                "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+                "In learning you will teach, and in teaching you will learn.",
+                "The beautiful thing about learning is that nobody can take it away from you.",
+                "Knowledge is power. Information is liberating. Education is the premise of progress."
+            ],
+            hard: [
+                "The function of education is to teach one to think intensively and critically. Intelligence plus character - that is the goal of true education.",
+                "Live as if you were to die tomorrow. Learn as if you were to live forever. The purpose of learning is growth, and our minds, unlike our bodies, can continue growing as we continue to live.",
+                "Develop a passion for learning. If you do, you will never cease to grow. Anyone who stops learning is old, whether at twenty or eighty.",
+                "Education is not preparation for life; education is life itself. An investment in knowledge pays the best interest when you dedicate yourself to continuous improvement."
+            ]
+        };
+        
+        let currentLevel = 'easy';
+        let currentText = '';
+        let currentIndex = 0;
+        let startTime = null;
+        let timerInterval = null;
+        let errors = 0;
+        let correctChars = 0;
+        let totalChars = 0;
+        let isTestActive = false;
+        let score = 0;
+        let bestWPM = localStorage.getItem('bestWPM') || 0;
+        
+        function selectLevel(level) {
+            currentLevel = level;
+            document.querySelectorAll('.level-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.level-btn.${level}`).classList.add('active');
+            resetTest();
+        }
+        
+        function startTest() {
+            const samples = textSamples[currentLevel];
+            currentText = samples[Math.floor(Math.random() * samples.length)];
+            currentIndex = 0;
+            errors = 0;
+            correctChars = 0;
+            totalChars = currentText.length;
+            isTestActive = true;
+            score = 0;
+            
+            displayText();
+            
+            document.getElementById('inputField').disabled = false;
+            document.getElementById('inputField').value = '';
+            document.getElementById('inputField').focus();
+            document.getElementById('startBtn').disabled = true;
+            
+            startTime = Date.now();
+            startTimer();
+            
+            // Hide achievements
+            document.querySelectorAll('.achievement').forEach(a => a.classList.remove('show'));
+            
+            updateStats();
+        }
+        
+        function displayText() {
+            const display = document.getElementById('textDisplay');
+            display.innerHTML = '';
+            
+            for (let i = 0; i < currentText.length; i++) {
+                const span = document.createElement('span');
+                span.textContent = currentText[i];
+                if (i === currentIndex) {
+                    span.classList.add('current');
+                }
+                display.appendChild(span);
+            }
+        }
+        
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                document.getElementById('timer').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            }, 100);
+        }
+        
+        function updateStats() {
+            // Calculate WPM
+            if (startTime && correctChars > 0) {
+                const timeInMinutes = (Date.now() - startTime) / 60000;
+                const wpm = Math.round((correctChars / 5) / timeInMinutes);
+                document.getElementById('wpm').textContent = wpm;
+                
+                // Check for achievements
+                if (wpm > 40 && currentLevel === 'easy') {
+                    document.getElementById('speedDemon').classList.add('show');
+                    score += 50;
+                }
+                if (wpm > 50 && currentLevel === 'medium') {
+                    document.getElementById('speedDemon').classList.add('show');
+                    score += 75;
+                }
+                if (wpm > 60 && currentLevel === 'hard') {
+                    document.getElementById('speedDemon').classList.add('show');
+                    score += 100;
+                }
+            }
+            
+            // Calculate accuracy
+            const accuracy = totalChars > 0 ? Math.round(((correctChars) / (correctChars + errors)) * 100) : 100;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            
+            if (accuracy === 100 && correctChars > 20) {
+                document.getElementById('perfectScore').classList.add('show');
+                score += 50;
+            }
+            
+            // Update errors
+            document.getElementById('errors').textContent = errors;
+            
+            // Update progress bar
+            const progress = (currentIndex / currentText.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            // Update score
+            const baseScore = correctChars * (currentLevel === 'easy' ? 1 : currentLevel === 'medium' ? 2 : 3);
+            score = baseScore - (errors * 5);
+            document.getElementById('score').textContent = Math.max(0, score);
+        }
+        
+        function resetTest() {
+            isTestActive = false;
+            currentIndex = 0;
+            errors = 0;
+            correctChars = 0;
+            
+            clearInterval(timerInterval);
+            
+            document.getElementById('inputField').disabled = true;
+            document.getElementById('inputField').value = '';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('textDisplay').innerHTML = '<span style="color: #718096;">Your text will appear here when you start...</span>';
+            
+            // Reset stats
+            document.getElementById('wpm').textContent = '0';
+            document.getElementById('accuracy').textContent = '100%';
+            document.getElementById('timer').textContent = '0:00';
+            document.getElementById('errors').textContent = '0';
+            document.getElementById('score').textContent = '0';
+            document.getElementById('progressBar').style.width = '0%';
+            
+            // Hide achievements
+            document.querySelectorAll('.achievement').forEach(a => a.classList.remove('show'));
+        }
+        
+        // Input handling
+        document.getElementById('inputField').addEventListener('input', function(e) {
+            if (!isTestActive) return;
+            
+            const inputValue = e.target.value;
+            const inputChar = inputValue[inputValue.length - 1];
+            
+            if (inputChar === currentText[currentIndex]) {
+                // Correct character
+                correctChars++;
+                document.querySelector('.text-display').children[currentIndex].classList.add('correct');
+                document.querySelector('.text-display').children[currentIndex].classList.remove('current');
+                currentIndex++;
+                
+                if (currentIndex < currentText.length) {
+                    document.querySelector('.text-display').children[currentIndex].classList.add('current');
+                } else {
+                    // Test completed
+                    endTest();
+                }
+            } else if (inputChar) {
+                // Incorrect character
+                errors++;
+                document.querySelector('.text-display').children[currentIndex].classList.add('incorrect');
+                setTimeout(() => {
+                    document.querySelector('.text-display').children[currentIndex].classList.remove('incorrect');
+                }, 300);
+            }
+            
+            // Clear input field for next character
+            e.target.value = '';
+            updateStats();
+        });
+        
+        function endTest() {
+            isTestActive = false;
+            clearInterval(timerInterval);
+            
+            document.getElementById('inputField').disabled = true;
+            document.getElementById('startBtn').disabled = false;
+            
+            // Show completion achievement
+            if (errors < 5) {
+                document.getElementById('consistent').classList.add('show');
+                score += 25;
+            }
+            
+            // Calculate final stats
+            const timeInSeconds = (Date.now() - startTime) / 1000;
+            const timeInMinutes = timeInSeconds / 60;
+            const finalWPM = Math.round((correctChars / 5) / timeInMinutes);
+            
+            if (finalWPM > bestWPM) {
+                bestWPM = finalWPM;
+                localStorage.setItem('bestWPM', bestWPM);
+                document.getElementById('improving').classList.add('show');
+                score += 100;
+            }
+            
+            // Update final score
+            document.getElementById('score').textContent = Math.max(0, score);
+            
+            // Show completion message
+            setTimeout(() => {
+                alert(`Great job! 🎉\n\nLevel: ${currentLevel.toUpperCase()}\nWPM: ${finalWPM}\nAccuracy: ${document.getElementById('accuracy').textContent}\nScore: ${score}\n\nKeep practicing to improve!`);
+            }, 500);
+        }
+        
+        // Prevent backspace
+        document.getElementById('inputField').addEventListener('keydown', function(e) {
+            if (e.key === 'Backspace') {
+                e.preventDefault();
+            }
+        });
+        
+        // Initialize
+        resetTest();
+    </script>
+</body>
+</html>
